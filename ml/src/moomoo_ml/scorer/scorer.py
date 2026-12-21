@@ -73,6 +73,7 @@ class Model:
             config=config,
             trust_remote_code=True,
             revision="na",
+            dtype=torch.float16,
         )
         return cls(model=model, processor=processor, **kw)
 
@@ -83,7 +84,7 @@ class Model:
 
     def aggregate(self, output: BaseModelOutput) -> np.ndarray:
         """Aggregate the output of the model to a vector, move it to the cpu."""
-        return output.last_hidden_state.squeeze().mean(axis=0).cpu().numpy()
+        return output.last_hidden_state.squeeze().float().mean(axis=0).cpu().numpy()
 
     def get_input(self, p: Path) -> BatchFeature:
         """Get input for the model.
@@ -105,7 +106,7 @@ class Model:
             torch.from_numpy(audio[lb:ub]),
             sampling_rate=self.sampling_rate,
             return_tensors="pt",
-        ).to(self.device)
+        ).to(self.device).to(torch.float16)
 
     def score(self, p: Path) -> EmbeddingResult:
         """Score a song.

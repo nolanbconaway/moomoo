@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import click
+import torch
 from moomoo_pg import FileEmbedding, LocalFileExcludeRegex, get_session
 from sqlalchemy.dialects.postgresql import insert
 from tqdm import tqdm
@@ -55,7 +56,9 @@ def save_artifacts(output: Path, model_name: str, revision: str):
     ).save_pretrained(output)
 
     click.echo(f"Saving AutoModel artifact to {output}.")
-    config = AutoConfig.from_pretrained(model_name, trust_remote_code=True, revision=revision)
+    config = AutoConfig.from_pretrained(
+        model_name, trust_remote_code=True, revision=revision, dtype=torch.float16
+    )
     if not hasattr(config, "conv_pos_batch_norm"):
         config.conv_pos_batch_norm = False
 
