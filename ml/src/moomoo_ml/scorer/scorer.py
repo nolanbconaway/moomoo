@@ -102,11 +102,15 @@ class Model:
         lb = int(math.ceil(middle_point - (sample_size / 2)))  # noqa: RUF046
         ub = int(math.floor(middle_point + (sample_size / 2)))  # noqa: RUF046
 
-        return self.processor(
-            torch.from_numpy(audio[lb:ub]),
-            sampling_rate=self.sampling_rate,
-            return_tensors="pt",
-        ).to(self.device).to(torch.float16)
+        return (
+            self.processor(
+                torch.from_numpy(audio[lb:ub]),
+                sampling_rate=self.sampling_rate,
+                return_tensors="pt",
+            )
+            .to(self.device)
+            .to(torch.float16)
+        )
 
     def score(self, p: Path) -> EmbeddingResult:
         """Score a song.
