@@ -11,7 +11,7 @@ from moomoo_ml.scorer.scorer import Model
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("audio", type=Path, help="Audio file to score")
-    parser.add_argument("--artifacts", type=Path, default=Path("artifacts"))
+    parser.add_argument("--artifacts", type=Path, default=Path("artifacts/scorer"))
     args = parser.parse_args()
 
     if not torch.cuda.is_available():

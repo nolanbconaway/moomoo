@@ -56,12 +56,7 @@ moomoo-ml conditioner score
 The [nvidia container toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/user-guide.html) is needed to run ml work in docker. Download the model locally:
 
 ```
-moomoo-ml save-artifacts
-```
-
-Save the conditioning model to a pickle
-
-```
+moomoo-ml scorer save-artifacts
 moomoo-ml conditioner build --update-info
 ```
 

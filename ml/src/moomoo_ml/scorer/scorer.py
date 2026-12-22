@@ -12,6 +12,8 @@ import torch
 from transformers import AutoConfig, AutoModel, BatchFeature, Wav2Vec2FeatureExtractor
 from transformers.modeling_outputs import BaseModelOutput
 
+DEFAULT_ARTIFACTS_DIR = Path("artifacts/scorer")
+
 
 @dataclasses.dataclass
 class EmbeddingResult:
@@ -52,7 +54,7 @@ class Model:
         self.model = self.model.to(self.device)
 
     @classmethod
-    def from_artifacts(cls, artifacts: Path = Path("artifacts"), **kw) -> "Model":
+    def from_artifacts(cls, artifacts: Path = DEFAULT_ARTIFACTS_DIR, **kw) -> "Model":
         """Load the model from artifacts."""
         processor = Wav2Vec2FeatureExtractor.from_pretrained(
             artifacts,

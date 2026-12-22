@@ -13,7 +13,7 @@ from sqlalchemy.dialects.postgresql import insert
 from tqdm import tqdm
 from transformers import AutoConfig, AutoModel, Wav2Vec2FeatureExtractor
 
-from .scorer import Model
+from .scorer import DEFAULT_ARTIFACTS_DIR, Model
 
 MODEL_INFO = json.loads((Path(__file__).parent / "model-info.json").read_text())
 EXTENSIONS = set([".mp3", ".flac"])
@@ -39,7 +39,7 @@ def cli():
 
 
 @cli.command("save-artifacts")
-@click.argument("output", type=click.Path(path_type=Path), default=Path("artifacts"))
+@click.argument("output", type=click.Path(path_type=Path), default=DEFAULT_ARTIFACTS_DIR)
 @click.option("--model", "model_name", default=MODEL_INFO["name"], show_default=True)
 @click.option("--revision", default=MODEL_INFO["revision"], show_default=True)
 def save_artifacts(output: Path, model_name: str, revision: str):
@@ -72,7 +72,7 @@ def save_artifacts(output: Path, model_name: str, revision: str):
 @click.option(
     "--artifacts",
     type=click.Path(exists=True, file_okay=False, path_type=Path),
-    default=Path("artifacts"),
+    default=DEFAULT_ARTIFACTS_DIR,
     show_default=True,
     help="Path to the saved artifacts directory.",
 )
@@ -123,7 +123,7 @@ def score_local_files(src_dir: Path, artifacts: Path):
                         fail_reason=embedding.fail_reason,
                         duration_seconds=embedding.duration_seconds,
                         embedding=embedding.embedding,
-                        insert_ts_utc=datetime.datetime.now(datetime.timezone.utc),
+                        insert_ts_utc=datetime.datetime.now(datetime.UTC),
                     ),
                 )
             )
@@ -138,7 +138,7 @@ def score_local_files(src_dir: Path, artifacts: Path):
 @click.option(
     "--artifacts",
     type=click.Path(exists=True, file_okay=False, path_type=Path),
-    default=Path("artifacts"),
+    default=DEFAULT_ARTIFACTS_DIR,
     show_default=True,
 )
 def print_one_score(path: Path, artifacts: Path):

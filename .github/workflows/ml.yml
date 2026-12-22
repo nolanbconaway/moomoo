@@ -35,7 +35,7 @@ jobs:
         uses: actions/cache@v6
         id: ml_cache
         with:
-          path: ml/artifacts
+          path: ml/artifacts/scorer
           key: moomoo-${{ hashFiles('ml/src/moomoo_ml/scorer/model-info.json') }}
 
       - name: pip install
