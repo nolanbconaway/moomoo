@@ -12,7 +12,7 @@ from tqdm import tqdm
 from ..db import fetch_numpy_embeddings
 from .conditioner import Model as ConditionerModel
 
-DEFAULT_ARTIFACTS_PATH = Path("artifacts")
+DEFAULT_ARTIFACTS_PATH = Path("artifacts/conditioner")
 
 
 def transform_and_save_to_db(model: ConditionerModel, paths: list[Path], embeds: np.ndarray):
