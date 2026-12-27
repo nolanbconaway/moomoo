@@ -17,7 +17,7 @@ import sys
 import click
 from liblistenbrainz.errors import ListenBrainzAPIException
 from moomoo_pg import LocalFile, MessyBrainzNameMap, execute_sql_fetchall, get_session
-from requests.exceptions import RetryError
+from requests.exceptions import JSONDecodeError, RetryError
 from tenacity import (
     RetryCallState,
     retry,
@@ -90,7 +90,8 @@ def after_logger(state: RetryCallState) -> None:
 @retry(
     stop=stop_after_attempt(5),
     wait=wait_exponential(multiplier=1, min=5, max=30),
-    retry=retry_if_exception_type((ListenBrainzAPIException, RetryError)),
+    # sometimes i get weird responses with bad json
+    retry=retry_if_exception_type((ListenBrainzAPIException, RetryError, JSONDecodeError)),
     reraise=True,
     after=after_logger,
 )
@@ -98,16 +99,26 @@ def lookup_msid(recording_name: str, release_name: str, artist_name: str) -> dic
     """Lookup data for a recording."""
     endpoint = "/1/metadata/lookup/"
 
-    return client._get(
-        endpoint,
-        params={
-            "artist_name": artist_name,
-            "recording_name": recording_name,
-            "release_name": release_name,
-            "metadata": True,
-            "inc": "release",  # to get release group
-        },
-    )
+    try:
+        return client._get(
+            endpoint,
+            params={
+                "artist_name": artist_name,
+                "recording_name": recording_name,
+                "release_name": release_name,
+                "metadata": True,
+                "inc": "release",  # to get release group
+            },
+        )
+    except Exception as e:
+        click.echo(
+            "Error looking up msid for "
+            + f"recording {recording_name} "
+            + f"release {release_name} "
+            + f"artist {artist_name}."
+        )
+        click.echo(f"Exception: {e}")
+        raise
 
 
 @click.command(help=__doc__)
@@ -156,7 +167,12 @@ def main(new_: bool, before: datetime.datetime | None, limit: int | None):
     # annotate and insert
     click.echo("ingesting...")
     with get_session() as session:
-        for recording in tqdm(to_ingest, disable=None, total=len(to_ingest)):
+        for recording in tqdm(
+            to_ingest,
+            mininterval=0.1 if sys.stderr.isatty() else 10,
+            maxinterval=10,
+            total=len(to_ingest),
+        ):
             res = lookup_msid(
                 recording_name=recording["recording_name"],
                 release_name=recording["release_name"],
