@@ -99,26 +99,16 @@ def lookup_msid(recording_name: str, release_name: str, artist_name: str) -> dic
     """Lookup data for a recording."""
     endpoint = "/1/metadata/lookup/"
 
-    try:
-        return client._get(
-            endpoint,
-            params={
-                "artist_name": artist_name,
-                "recording_name": recording_name,
-                "release_name": release_name,
-                "metadata": True,
-                "inc": "release",  # to get release group
-            },
-        )
-    except Exception as e:
-        click.echo(
-            "Error looking up msid for "
-            + f"recording {recording_name} "
-            + f"release {release_name} "
-            + f"artist {artist_name}."
-        )
-        click.echo(f"Exception: {e}")
-        raise
+    return client._get(
+        endpoint,
+        params={
+            "artist_name": artist_name,
+            "recording_name": recording_name,
+            "release_name": release_name,
+            "metadata": True,
+            "inc": "release",  # to get release group
+        },
+    )
 
 
 @click.command(help=__doc__)
